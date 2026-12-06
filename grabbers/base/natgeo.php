@@ -52,8 +52,8 @@ abstract class natgeo extends common
              * @var $program DOMElement
              */
             foreach ($programs as $program) {
-                $program_start = $program->getAttribute('data-datetime-timestamp');
-                $program_end = $program->getAttribute('data-end-timestamp');
+                $program_start = intval($program->getAttribute('data-datetime-timestamp'));
+                $program_end = intval($program->getAttribute('data-end-timestamp'));
                 if($program_start<$day_start)
                     continue;
                 if($program_start>$day_end)
