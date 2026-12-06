@@ -1,7 +1,5 @@
 <?php /** @noinspection PhpUnhandledExceptionInspection */
 
-/** @noinspection PhpMultipleClassesDeclarationsInOneFile */
-
 namespace datagutten\xmltv\tests\grabbers;
 
 use datagutten\tools\files\files;

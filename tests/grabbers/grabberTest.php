@@ -3,7 +3,9 @@
 namespace datagutten\xmltv\tests\grabbers;
 
 use datagutten\xmltv\grabbers;
+use datagutten\xmltv\grabbers\exceptions\GrabberException;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 date_default_timezone_set('Europe/Oslo');
 
@@ -12,9 +14,10 @@ class grabberTest extends grabberTestCase
     /**
      * @param string $id Channel id
      * @param string $grabber_class Grabber class name
-     * @dataProvider grabberProvider
+     * @throws GrabberException
      */
-    function testGrab($id, $grabber_class)
+    #[DataProvider('grabberProvider')]
+    function testGrab(string $id, string $grabber_class)
     {
         /**
          * @var $grabber grabbers\base\common
@@ -29,7 +32,7 @@ class grabberTest extends grabberTestCase
             $this->fail('<programme> missing or empty');
     }
 
-    public function grabberProvider()
+    public static function grabberProvider(): array
     {
         $grabbers = [];
         foreach(grabbers\grabbers::getGrabbers() as $id=>$grabber)
@@ -40,7 +43,7 @@ class grabberTest extends grabberTestCase
         return $grabbers;
     }
 
-    public function dateProvider()
+    public static function dateProvider(): array
     {
         $dates = [];
         foreach (grabbers\grabbers::getGrabbers() as $id=>$grabber)
@@ -60,9 +63,8 @@ class grabberTest extends grabberTestCase
      * @param string $grabber Grabber class
      * @param string $date Date
      * @throws grabbers\exceptions\GrabberException
-     * @dataProvider dateProvider
-     * @requires PHPUnit 9.1
      */
+    #[DataProvider('dateProvider')]
     public function testInvalidDate(string $grabber, string $date)
     {
         /**
@@ -88,7 +90,7 @@ class grabberTest extends grabberTestCase
     public function testInvalidGrabber()
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('No grabber for test.no');
+        $this->expectExceptionMessageIs('No grabber for test.no');
         grabbers\grabbers::grabber('test.no');
     }
 }

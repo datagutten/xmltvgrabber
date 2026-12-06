@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpMultipleClassesDeclarationsInOneFile */
+<?php
 
 namespace datagutten\xmltv\tests\grabbers;
 
@@ -21,7 +21,7 @@ class tv2noTest extends grabberTestCase
     {
         $grabber = new tv2_no_slug();
         $this->expectException(grabbers\exceptions\GrabberException::class);
-        $this->expectExceptionMessage('Channel slug not defined in grabber datagutten\xmltv\tests\grabbers\tv2_no_slug');
+        $this->expectExceptionMessageIs('Channel slug not defined in grabber datagutten\xmltv\tests\grabbers\tv2_no_slug');
         $grabber->grab();
     }
 
@@ -29,7 +29,7 @@ class tv2noTest extends grabberTestCase
     {
         $grabber = new tv2_bad_slug();
         $this->expectException(grabbers\exceptions\GrabberException::class);
-        $this->expectExceptionMessage('Unknown channel slug "foo" in grabber datagutten\xmltv\tests\grabbers\tv2_bad_slug');
+        $this->expectExceptionMessageIs('Unknown channel slug "foo" in grabber datagutten\xmltv\tests\grabbers\tv2_bad_slug');
         $grabber->grab();
     }
 }
