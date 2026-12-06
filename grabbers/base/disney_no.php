@@ -50,12 +50,12 @@ abstract class disney_no extends common
             }
         }
         if (!empty($programme))
-            return $this->save_file($timestamp);
+            return $this->save_file($day_start);
         else
         {
-            $cache_file = $this->local_file($timestamp, 'json');
+            $cache_file = $this->local_file($day_start, 'json');
             unlink($cache_file);
-            throw new exceptions\GrabberException(sprintf('No programs found for date %s', date('Y-m-d', $timestamp)));
+            throw new exceptions\GrabberException(sprintf('No programs found for date %s', $day_start->format('Y-m-d')));
         }
     }
 }
