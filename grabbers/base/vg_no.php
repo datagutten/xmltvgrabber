@@ -8,7 +8,6 @@ use datagutten\xmltv\tools\build\programme;
 use DateInterval;
 use DateTime;
 use DateTimeInterface;
-use Symfony\Component\Process\Process;
 
 abstract class vg_no extends common
 {
@@ -126,15 +125,5 @@ abstract class vg_no extends common
                 unlink($this->local_file($day));
         }
         return $this->save_file($day_start);
-    }
-
-    public static function parse_js_array($array, $name)
-    {
-        $js = sprintf("%s;\nconsole.log(JSON.stringify(%s))", $array, $name);
-        $process = new Process(['node']);
-        $process->setInput($js);
-        $process->run();
-        $json_string = $process->getOutput();
-        return json_decode(json_decode($json_string, true), true);
     }
 }
