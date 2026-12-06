@@ -243,8 +243,9 @@ abstract class common
      * Get start and end of day
      * @param int $timestamp
      * @return array
+     * @deprecated Use day_arg
      */
-    public static function day_start_end(int $timestamp)
+    public static function day_start_end(int $timestamp): array
     {
         $day_start = strtotime('midnight', $timestamp);
         $day_end = strtotime('23:59', $timestamp);
@@ -254,11 +255,11 @@ abstract class common
     /**
      * @param int|DateTimeImmutable|null $day
      * @return array{DateTimeImmutable, DateTimeImmutable}
-     * @throws exceptions\GrabberException
+     * @throws DateMalformedStringException Invalid date string
      */
     public function day_arg(int|DateTimeInterface|null $day = null): array
     {
-        $day = BaseElement::parseTime($day, $this->time_zone);
+        $day = BaseElement::parseTime($day ?? 'now', $this->time_zone);
         $day = $day->setTimezone($this->time_zone);
         $day_start = $day->setTime(0, 0);
         $day_end = $day->setTime(23, 59, 59, 59);
