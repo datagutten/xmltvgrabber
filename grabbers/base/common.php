@@ -7,6 +7,7 @@ use datagutten\xmltv\tools\build\tv;
 use datagutten\xmltv\tools\common\files;
 use datagutten\xmltv\tools\data\BaseElement;
 use datagutten\xmltv\tools\exceptions\ChannelNotFoundException;
+use DateException;
 use DateInvalidTimeZoneException;
 use DateMalformedStringException;
 use DateTimeImmutable;
@@ -282,6 +283,7 @@ abstract class common
      * @return ?string File name
      * @codeCoverageIgnore
      * @throws exceptions\GrabberException
+     * @throws DateException
      */
     abstract public function grab(int $timestamp = 0): ?string;
 

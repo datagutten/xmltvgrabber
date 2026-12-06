@@ -44,7 +44,7 @@ foreach ($grabbers as $grabber_class) {
                 echo $e->getMessage() . "\n";
             continue;
         }
-        catch (grabbers\exceptions\GrabberException $e)
+        catch (grabbers\exceptions\GrabberException|DateException $e)
         {
             echo $e->getMessage()."\n";
             continue;
