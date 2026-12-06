@@ -5,6 +5,8 @@ namespace datagutten\xmltv\grabbers\base;
 
 use datagutten\xmltv\grabbers\exceptions;
 use datagutten\xmltv\tools\build\programme;
+use DateException;
+use DateTimeImmutable;
 
 /**
  * Common grabber class for Disney
@@ -12,55 +14,42 @@ use datagutten\xmltv\tools\build\programme;
 abstract class disney_no extends common
 {
     public static string $language = 'nb';
-    /**
-     * @var string[] Channel name and IDs
-     */
-    public static $channels = [
-        'disneychannel.no'    => '/tv-oversikt',
-        'junior.disneychannel.no' => '/tv-oversikt/disney-junior',
-    ];
+    public static string $folder_suffix = 'disneychannel';
+    public static string $url;
+    public static string $time_zone_str = 'Europe/Oslo';
 
     function grab(?int $timestamp = null): ?string
     {
-        if (empty($timestamp))
-            $timestamp = strtotime('midnight');
-        $channel = self::$channels[static::$xmltv_id];
-        $url = sprintf('https://tv.disney.no/_schedule/full/%s/2/%s', date('Ymd',$timestamp), urlencode($channel));
-        $this->tv->source($url);
-        $data = $this->download_cache($url, $timestamp, 'json');
+        list($day_start, $day_end) = $this->day_arg($timestamp);
+        $this->tv->source(static::$url);
+        $data = $this->download_cache(static::$url, $timestamp, 'json');
 
-        list($day_start, $day_end) = self::day_start_end($timestamp);
-
-        $schedule=json_decode($data,true);
-        foreach($schedule['schedule'] as $time_period)
+        $schedule = json_decode($data, true);
+        foreach ($schedule as $schedule_item)
         {
-            if(empty($time_period['schedule_items']))
-                continue;
-            foreach($time_period['schedule_items'] as $schedule_item)
+            try
             {
-                $program_start = strtotime($schedule_item['iso8601_utc_time']);
+                $program_start = new DateTimeImmutable($schedule_item['TX_DATE'] . ' ' . $schedule_item['TX_TIME'], $this->time_zone);
 
-                if($program_start<$day_start)
+                if ($program_start < $day_start)
                     continue;
-                if($program_start>$day_end)
-                    break 2;
+                if ($program_start > $day_end)
+                    break;
 
-                if(isset($programme)) //The stop time of the previous program is the start of the current
+                if (isset($programme)) //The stop time of the previous program is the start of the current
                     $programme->stop($program_start);
 
                 $programme = new programme($program_start, $this->tv);
                 $programme->title($schedule_item['show_title']);
-                $programme->description($schedule_item['description']);
-
-                if(!empty($schedule_item['episode_title']))
-                {
+                if (!empty($schedule_item['episode_title']))
                     $programme->sub_title($schedule_item['episode_title']);
-                }
-                //break;
+                $programme->description($schedule_item['description']);
+            } catch (DateException $e)
+            {
 
             }
         }
-        if(!empty($programme))
+        if (!empty($programme))
             return $this->save_file($timestamp);
         else
         {
