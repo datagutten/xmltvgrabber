@@ -4,16 +4,18 @@ COPY --from=composer /usr/bin/composer /usr/bin/composer
 RUN apt-get update && apt-get install -y libcurl4-openssl-dev unzip
 RUN docker-php-ext-install curl
 
-COPY . /app
 WORKDIR /app
-
+COPY composer.json .
+COPY composer.lock .
 RUN composer install --no-dev
 
 FROM php:8.6
-COPY --from=builder /app /app
-WORKDIR /app
 RUN apt-get update && apt-get install -y libcurl4-openssl-dev
 RUN docker-php-ext-install curl
+
+COPY --from=builder /app/vendor /app/vendor
+COPY . /app
+WORKDIR /app
 COPY config_env.php config.php
 
 ENV XMLTV_PATH=/xmltv
