@@ -1,7 +1,10 @@
 <?Php
 namespace datagutten\xmltv\grabbers\base;
 use datagutten\xmltv\grabbers\exceptions;
+use datagutten\xmltv\grabbers\exceptions\GrabberException;
 use datagutten\xmltv\tools\build\programme;
+use DateMalformedStringException;
+use DateTimeImmutable;
 use DOMDocument;
 use DOMElement;
 
@@ -12,17 +15,18 @@ abstract class natgeo extends common
      */
     public static string $slug;
     public static array $language_paths = ['nb' => 'no/tvguide', 'da' => 'dk/programoversigt', 'sv' => 'se/tabla'];
+    public static string $site = 'www.natgeotv.com';
 
+    /**
+     * @throws DateMalformedStringException
+     * @throws GrabberException
+     */
     function grab(?int $timestamp = null): ?string
     {
-        $this->session->options['verify'] = false;
         if(empty(static::$slug))
             throw new exceptions\GrabberException(sprintf('Channel slug not defined in grabber %s', static::class));
 
-        if(empty($timestamp))
-            $timestamp = strtotime('midnight');
-
-        list($day_start, $day_end) = self::day_start_end($timestamp);
+        list($day_start, $day_end) = $this->day_arg($timestamp);
 
         $dom=new DOMDocument;
 
@@ -31,16 +35,16 @@ abstract class natgeo extends common
         else
             throw new exceptions\GrabberException(sprintf('Invalid language "%s" in grabber %s', static::$language, static::class));
 
-        $url = sprintf('https://www.natgeotv.com/%s/%s/%s', $path, static::$slug, date('Ymd', $timestamp));
+        $url = sprintf('https://www.natgeotv.com/%s/%s/%s', $path, static::$slug, $day_start->format('Ymd'));
         $this->tv->source($url);
-        $data = $this->download_cache($url, $timestamp);
+        $data = $this->download_cache($url, $day_start);
 
         @$dom->loadHTML($data);
         $days = $dom->getElementById('acilia-schedule-list'); //div
         if ($days->childNodes->length == 0)
         {
-            unlink($this->local_file($timestamp));
-            throw new exceptions\GrabberException(sprintf('No programs found for date %s', date('Y-m-d', $timestamp)));
+            unlink($this->local_file($day_start));
+            throw new exceptions\GrabberException(sprintf('No programs found for date %s', $day_start->format('Y-m-d')));
         }
 
         /**
@@ -52,8 +56,8 @@ abstract class natgeo extends common
              * @var $program DOMElement
              */
             foreach ($programs as $program) {
-                $program_start = intval($program->getAttribute('data-datetime-timestamp'));
-                $program_end = intval($program->getAttribute('data-end-timestamp'));
+                $program_start = DateTimeImmutable::createFromTimestamp($program->getAttribute('data-datetime-timestamp'));
+                $program_end = DateTimeImmutable::createFromTimestamp($program->getAttribute('data-end-timestamp'));
                 if($program_start<$day_start)
                     continue;
                 if($program_start>$day_end)
@@ -86,6 +90,6 @@ abstract class natgeo extends common
             }
         }
 
-        return $this->save_file($timestamp);
+        return $this->save_file($day_start);
     }
 }
