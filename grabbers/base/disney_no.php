@@ -22,7 +22,7 @@ abstract class disney_no extends common
     {
         list($day_start, $day_end) = $this->day_arg($timestamp);
         $this->tv->source(static::$url);
-        $data = $this->download_cache(static::$url, $timestamp, 'json');
+        $data = $this->download_cache(static::$url, $day_start, 'json');
 
         $schedule = json_decode($data, true);
         foreach ($schedule as $schedule_item)
