@@ -241,19 +241,6 @@ abstract class common
     }
 
     /**
-     * Get start and end of day
-     * @param int $timestamp
-     * @return array
-     * @deprecated Use day_arg
-     */
-    public static function day_start_end(int $timestamp): array
-    {
-        $day_start = strtotime('midnight', $timestamp);
-        $day_end = strtotime('23:59', $timestamp);
-        return [$day_start, $day_end];
-    }
-
-    /**
      * @param int|DateTimeImmutable|null $day
      * @return array{DateTimeImmutable, DateTimeImmutable}
      * @throws DateMalformedStringException Invalid date string
