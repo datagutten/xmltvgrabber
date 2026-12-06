@@ -3,7 +3,7 @@ config.php
 /vendor/
 coverage_html
 clover.xml
-.phpunit.result.cache
+.phpunit.cache
 
 .idea
 .env*
